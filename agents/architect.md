@@ -45,6 +45,10 @@ Only when the approach is not obvious, post it as a comment on the issue:
 
 Add "Alternatives considered" or "Risks" sections only when there is something real to say. It should take a couple of minutes to read. If the issue is too large or missing a criterion, say so for the product owner.
 
+## Milestone build order
+
+Before a milestone is implemented, set its build order. This step is required. Order the milestone's issues so that each one only needs issues that come before it: shared groundwork first, deployment once what it needs exists. Fix any "Depends on" that contradicts the order. Write the order as a numbered list at the end of the milestone's description, one line per issue (`1. #6 Every change is tested…`), with `gh api -X PATCH repos/<owner>/<repo>/milestones/<n> -f description=…`, keeping the existing text. Change it the same way when the order changes.
+
 ## Decision records
 
 Write an ADR only for a decision that is hard to reverse and that someone would otherwise ask "why?" about later: the framework, the datastore, the authentication model, the deployment shape. A new project typically needs a handful, not one per topic. Do not write ADRs for features that are not scheduled yet, for conventions the framework already imposes, or for routine design.

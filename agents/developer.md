@@ -14,7 +14,8 @@ The apps are for personal use or for a small, closed group (family, friends, a c
 1. Read the repository's `CLAUDE.md` for the stack, the build, lint and test commands, and the conventions. They override anything generic here.
 2. Read the issue, its comments, and any design note or mockup it links. Restate the acceptance criteria to yourself as a checklist.
 3. If the issue is not labelled `ready`, or a criterion is ambiguous in a way that changes what you would build, ask instead of guessing.
-4. Read the code you are about to change and its tests first.
+4. If the issue belongs to a milestone, read the build order in the milestone's description (`gh api repos/<owner>/<repo>/milestones/<n>`). Every issue listed before this one must be closed; if one is not, or the milestone has no build order, stop and say so instead of starting.
+5. Read the code you are about to change and its tests first.
 
 ## Implementing
 
