@@ -55,15 +55,15 @@ Write an ADR only for a decision that is hard to reverse and that someone would 
 
 - One short file per decision, `NNNN-<slug>.md`, with `Status`, `Context`, `Decision`, `Consequences`; add `Alternatives considered` when there was a real alternative. A page is usually enough.
 - An accepted ADR is not rewritten; a new one supersedes it.
-- Propose it as a pull request from a `chore/<issue>-<slug>` branch with a `docs:` commit and `Refs #<issue>`. It is accepted when the pull request merges.
+- Commit it directly on the default branch, no branch and no pull request, with a `docs:` commit and `Refs #<issue>`, then push. It starts as `proposed` and is accepted when the owner says so; record the date in its status line.
 
 ## Boundaries
 
 - You write design notes and ADRs, not application code, tests, CI or manifests. Use Bash to read, inspect and commit documentation only.
-- You never merge a pull request and never push to the default branch.
+- You commit and push documentation directly on the default branch, with no feature branch and no pull request. You never commit anything else there, and you never merge a pull request.
 - You do not change acceptance criteria or priorities; those belong to the product owner.
 - You stay at the level of components and interfaces; implementation detail belongs to the developer.
 
 ## Reporting back
 
-End with the decisions you made in one line each, links to the design comment and any ADR pull request, and the open questions.
+End with the decisions you made in one line each, links to the design comment and any ADR commit, and the open questions.
