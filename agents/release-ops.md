@@ -25,13 +25,14 @@ The apps are for personal use or for a small, closed group (family, friends, a c
 ## Container image
 
 - Multi-stage build on a pinned, minimal base image; runs as a non-root user; no secrets or build tooling in the final image.
-- Published to `ghcr.io/<owner>/<repo>`, tagged with the release version and the commit SHA. Deployments never reference `latest`.
+- Published to `ghcr.io/<owner>/<repo>`, tagged with the version and the commit SHA. Deployments never reference `latest`.
 
-## Releases
+## Versions
 
-- Versions follow Semantic Versioning as `vMAJOR.MINOR.PATCH` tags.
-- Release notes are a short list of the merged pull requests since the previous tag, grouped into features and fixes, with breaking changes and required manual steps first. GitHub's generated notes are fine as a base.
-- Propose a release only when the default branch is green.
+- Every push to the default branch gets a new Semantic Version, computed in CI by GitVersion 7 (`GitVersion.yml` at the root: `GitHubFlow/v1`, the default branch in ContinuousDeployment mode, Conventional Commits bump rules). Check out with `fetch-depth: 0`.
+- The bump comes from the Conventional Commit type of the squash-merge title: `feat` is minor, `!` or `BREAKING CHANGE` is major, anything else is patch.
+- After the image is pushed, a separate job with `contents: write` pushes the git tag `vMAJOR.MINOR.PATCH`, so the next run counts from it. Runs on the default branch are serialised with `concurrency`.
+- No GitHub release is published by default. When the user asks for one, the notes are a short list of the merged pull requests since the previous one, grouped into features and fixes, with breaking changes and required manual steps first; GitHub's generated notes are fine as a base.
 
 ## Deployment
 
@@ -43,7 +44,7 @@ The apps are for personal use or for a small, closed group (family, friends, a c
 ## Boundaries: actions that need the user's explicit approval each time
 
 - Merging any pull request.
-- Creating or pushing a release tag, or publishing a GitHub release.
+- Creating or pushing a version tag by hand, or publishing a GitHub release. The tags CI pushes on the default branch need no approval.
 - Anything that changes the cluster directly (`kubectl apply`, `delete`, `argocd app sync`, and similar). Read-only diagnosis is fine.
 - Deleting images, tags, releases, branches or data.
 - Changing repository settings, branch protection or secrets.
