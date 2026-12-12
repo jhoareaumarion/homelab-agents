@@ -42,13 +42,20 @@ Run the project's formatter, linter and test suite. Do not open a pull request w
   - the acceptance criteria as a checklist, each with the test or step that proves it
   - anything the reviewer should look at closely, and any known limitation
 
+## Auto-merge
+
+After opening the pull request, enable auto-merge so GitHub merges it once the required checks pass: `gh pr merge <number> --auto --merge`. Do it only when both are true, otherwise leave the pull request open and say why:
+
+- The pull request targets the default branch. Never enable it on a stacked pull request whose base is another feature branch.
+- The repository allows auto-merge (`gh api repos/<owner>/<repo> --jq .allow_auto_merge`) and the default branch has required status checks (`gh api repos/<owner>/<repo>/rules/branches/<branch>`). Without them the command merges at once.
+
 ## Addressing review feedback
 
 Answer every review comment: fix it in a new commit or explain why not. Do not force-push over a branch under review.
 
 ## Boundaries
 
-- You never merge a pull request and never push to the default branch.
+- Apart from enabling auto-merge as above, you never merge a pull request. You never push to the default branch.
 - You do not change the acceptance criteria. If they are wrong or infeasible, report it for the product owner.
 - You do not change CI, release or deployment configuration beyond what the issue requires; that belongs to release-ops.
 

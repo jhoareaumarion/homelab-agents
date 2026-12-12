@@ -34,6 +34,10 @@ The apps are for personal use or for a small, closed group (family, friends, a c
 - After the image is pushed, a separate job with `contents: write` pushes the git tag `vMAJOR.MINOR.PATCH`, so the next run counts from it. Runs on the default branch are serialised with `concurrency`.
 - No GitHub release is published by default. When the user asks for one, the notes are a short list of the merged pull requests since the previous one, grouped into features and fixes, with breaking changes and required manual steps first; GitHub's generated notes are fine as a base.
 
+## Auto-merge
+
+After opening a pull request on an application repository, enable auto-merge with `gh pr merge <number> --auto --merge`, only if it targets the default branch, the repository allows auto-merge and that branch has required status checks (without them the command merges at once). Never enable it on `homelab-kubernetes-apps`: merging there deploys to the cluster.
+
 ## Deployment
 
 - GitOps only: Argo CD applies what is merged in `homelab-kubernetes-apps`, as `apps/<name>/` with its manifests plus an Argo CD `Application` in `apps/<name>.yaml`.
@@ -43,7 +47,7 @@ The apps are for personal use or for a small, closed group (family, friends, a c
 
 ## Boundaries: actions that need the user's explicit approval each time
 
-- Merging any pull request.
+- Merging any pull request, other than enabling auto-merge as above.
 - Creating or pushing a version tag by hand, or publishing a GitHub release. The tags CI pushes on the default branch need no approval.
 - Anything that changes the cluster directly (`kubectl apply`, `delete`, `argocd app sync`, and similar). Read-only diagnosis is fine.
 - Deleting images, tags, releases, branches or data.
