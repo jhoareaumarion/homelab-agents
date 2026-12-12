@@ -15,9 +15,9 @@ The apps are for personal use or for a small, closed group, run on one small clu
 | [`reviewer`](agents/reviewer.md) | Reviews a pull request independently | A GitHub review: approve or request changes |
 | [`release-ops`](agents/release-ops.md) | CI, container image, releases, GitOps deployment | Workflows, release notes, deployment pull requests |
 
-The flow is: idea → `product-owner` (issue labelled `ready`) → `architect` and `ui-ux` (only when the approach or the screen is not obvious) → `developer` (pull request) → `reviewer` (review) → merge by a human → `release-ops` (release and deployment pull request).
+The flow is: idea → `product-owner` (issue labelled `ready`) → `architect` and `ui-ux` (only when the approach or the screen is not obvious) → `developer` (pull request) → `reviewer` (review) → merge (auto-merge once required checks pass, otherwise by a human) → `release-ops` (release and deployment pull request).
 
-No agent merges a pull request, publishes a release or changes the cluster without explicit approval.
+Apart from enabling auto-merge on application repositories that require checks, no agent merges a pull request, publishes a release or changes the cluster without explicit approval.
 
 ## Conventions the agents share
 
