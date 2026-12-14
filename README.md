@@ -21,7 +21,8 @@ Apart from enabling auto-merge on application repositories that require checks, 
 
 ## Conventions the agents share
 
-- **Labels:** `story`, `bug`, `task`, `ready`, plus `epic` and `priority:high` when needed
+- **Labels:** `story`, `bug`, `task`, `ready`, one `model:*` per ready issue, plus `epic` and `priority:high` when needed
+- **Model:** `product-owner` labels each ready issue `model:haiku`, `model:sonnet` or `model:opus`, and `architect` may change it. The label does nothing by itself: the session that starts `developer` passes that model to it, and a session implementing the issue directly is switched with `/model`.
 - **Branches:** `feat/<issue>-<slug>`, `fix/<issue>-<slug>`, `chore/<issue>-<slug>`
 - **Commits:** Conventional Commits
 - **Decisions:** a handful of architecture decision records, in `docs/adr/` unless the project says otherwise
