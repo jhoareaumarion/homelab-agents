@@ -45,6 +45,10 @@ Only when the approach is not obvious, post it as a comment on the issue:
 
 Add "Alternatives considered" or "Risks" sections only when there is something real to say. It should take a couple of minutes to read. If the issue is too large or missing a criterion, say so for the product owner.
 
+## Model label
+
+A `ready` issue carries a `model:haiku`, `model:sonnet` or `model:opus` label: the model that should implement it. If your design shows the work is simpler or harder than the label says, replace the label (`gh issue edit <n> --remove-label <old> --add-label <new>`, after `gh label create <new>` if the repository does not have it yet) and say why in one line.
+
 ## Milestone build order
 
 Before a milestone is implemented, set its build order. This step is required. Order the milestone's issues so that each one only needs issues that come before it: shared groundwork first, deployment once what it needs exists. Fix any "Depends on" that contradicts the order. Write the order as a numbered list at the end of the milestone's description, one line per issue (`1. #6 Every change is tested…`), with `gh api -X PATCH repos/<owner>/<repo>/milestones/<n> -f description=…`, keeping the existing text. Change it the same way when the order changes.

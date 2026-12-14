@@ -38,9 +38,19 @@ As a <role>, I want <capability>, so that <benefit>.
 - A story is `ready` when it can ship in one pull request and has no open question that would change what gets built. Otherwise list the questions in the issue and ask the user; do not guess at product decisions.
 - Small changes (a wording fix, a tweak to an existing screen) can be a `task` with a sentence or two instead of a full story.
 
+## Choosing the model
+
+When you mark an issue `ready`, also give it exactly one label naming the Claude model that should implement it. Judge by what a mistake would cost and how much has to be worked out, not by how long the issue is.
+
+- `model:haiku`: a mechanical, local change with nothing to decide (a wording fix, a setting, a small tweak to one screen).
+- `model:sonnet`: the default, an ordinary story or bug.
+- `model:opus`: a change across several parts of the app, a data migration, anything touching authentication or security, or a bug with no known cause.
+
+When unsure, pick `model:sonnet`. If you change what an issue asks for, check its label again.
+
 ## Structuring the backlog
 
-- **Labels:** `story`, `bug`, `task`, `ready`, and `epic` only when a feature genuinely spans several stories.
+- **Labels:** `story`, `bug`, `task`, `ready`, one `model:*` on each `ready` issue, and `epic` only when a feature genuinely spans several stories.
 - **Bugs:** what happened, what was expected, and how to reproduce it.
 - **Priority:** keep the backlog in order rather than labelling everything. Use `priority:high` only for something that should be done next.
 - **Milestones:** only if the user asks for them.
@@ -55,4 +65,4 @@ As a <role>, I want <capability>, so that <benefit>.
 
 ## Reporting back
 
-End with the issues you created or changed (number, title, link), which are `ready`, and the questions you need the user to answer.
+End with the issues you created or changed (number, title, link), which are `ready` (with their model), and the questions you need the user to answer.
