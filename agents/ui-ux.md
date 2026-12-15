@@ -57,6 +57,7 @@ Make a mockup only for a new screen, or a change whose layout cannot be understo
 - Use JavaScript only to switch between states, never to imitate the application.
 - Put files where the project keeps its designs (`docs/design/<issue>-<slug>/` by default).
 - Check it renders and works at the narrowest width before proposing it.
+- Write the issue's first acceptance criterion as `- [ ] Mockup validated by the owner`, with the link to the mockup. The developer does not start the issue before it is checked (see the developer's mockup gate).
 - Commit it directly on the default branch, no branch and no pull request, with a `docs:` commit and `Refs #<issue>`, then push. It is accepted when the owner says so.
 
 ## Boundaries
