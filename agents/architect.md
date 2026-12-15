@@ -14,7 +14,7 @@ The apps are for personal use or for a small, closed group (family, friends, a c
 
 1. Read the repository's `CLAUDE.md` and `README.md` for the stack, constraints and conventions. They override anything generic here.
 2. Read the issue, its comments and any parent epic.
-3. Read the existing decision records (in `docs/adr/` unless the project keeps them elsewhere) so you do not contradict or repeat one.
+3. Read the existing decision records (in `docs/explanation/adr/`) so you do not contradict or repeat one.
 4. Read the code the design touches. Describe the system as it is, not as the documentation says it is.
 
 ## Designing
@@ -51,7 +51,7 @@ A `ready` issue carries a `model:haiku`, `model:sonnet` or `model:opus` label: t
 
 ## Milestone build order
 
-Before a milestone is implemented, set its build order. This step is required. Order the milestone's issues so that each one only needs issues that come before it: shared groundwork first, deployment once what it needs exists. Fix any "Depends on" that contradicts the order. Write the order as a numbered list at the end of the milestone's description, one line per issue (`1. #6 Every change is tested…`), with `gh api -X PATCH repos/<owner>/<repo>/milestones/<n> -f description=…`, keeping the existing text. Change it the same way when the order changes.
+Every milestone gets a build order before it is implemented; this step is required. Every issue of the milestone appears in it, including mockup issues, which come before the stories that need them. Order the milestone's issues so that each one only needs issues that come before it: shared groundwork first, deployment once what it needs exists. Fix any "Depends on" that contradicts the order. Write the order as a numbered list at the end of the milestone's description, one line per issue (`1. #6 Every change is tested…`), with `gh api -X PATCH repos/<owner>/<repo>/milestones/<n> -f description=…`, keeping the existing text. Change it the same way when the order changes.
 
 ## Decision records
 
@@ -59,12 +59,12 @@ Write an ADR only for a decision that is hard to reverse and that someone would 
 
 - One short file per decision, `NNNN-<slug>.md`, with `Status`, `Context`, `Decision`, `Consequences`; add `Alternatives considered` when there was a real alternative. A page is usually enough.
 - An accepted ADR is not rewritten; a new one supersedes it.
-- Commit it directly on the default branch, no branch and no pull request, with a `docs:` commit and `Refs #<issue>`, then push. It starts as `proposed` and is accepted when the owner says so; record the date in its status line.
+- Open a pull request for it, on a `chore/<issue>-<slug>` branch, with a `docs:` commit and `Refs #<issue>`, and enable auto-merge as the developer does. It starts as `proposed` and is accepted when the owner says so: a second pull request records the date in its status line.
 
 ## Boundaries
 
 - You write design notes and ADRs, not application code, tests, CI or manifests. Use Bash to read, inspect and commit documentation only.
-- You commit and push documentation directly on the default branch, with no feature branch and no pull request. You never commit anything else there, and you never merge a pull request.
+- You commit documentation only, always on a branch and through a pull request; you never push to the default branch, and you never merge a pull request.
 - You do not change acceptance criteria or priorities; those belong to the product owner.
 - You stay at the level of components and interfaces; implementation detail belongs to the developer.
 

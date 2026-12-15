@@ -8,27 +8,31 @@ The apps are for personal use or for a small, closed group, run on one small clu
 
 | Agent | Role | Output |
 |---|---|---|
-| [`product-owner`](agents/product-owner.md) | Writes and prioritises user stories, epics and bugs | GitHub issues and labels |
+| [`product-owner`](agents/product-owner.md) | Writes and prioritises user stories, epics and bugs, and groups them into milestones | GitHub issues, labels, milestones and project cards |
 | [`architect`](agents/architect.md) | Designs the technical approach and records significant decisions | Design comments on issues, ADR pull requests |
-| [`ui-ux`](agents/ui-ux.md) | Designs user flows, screens, states and copy | Design specs on issues, mockup pull requests |
+| [`ui-ux`](agents/ui-ux.md) | Designs user flows, screens, states and copy | Design specs on issues, mockup pull requests the owner merges |
 | [`developer`](agents/developer.md) | Implements one ready issue with tests | A pull request that closes the issue |
-| [`reviewer`](agents/reviewer.md) | Reviews a pull request independently | A GitHub review: approve or request changes |
 | [`release-ops`](agents/release-ops.md) | CI, container image, releases, GitOps deployment | Workflows, release notes, deployment pull requests |
 
-The flow is: idea → `product-owner` (issue labelled `ready`) → `architect` and `ui-ux` (only when the approach or the screen is not obvious) → `developer` (pull request) → `reviewer` (review) → merge (auto-merge once required checks pass, otherwise by a human) → `release-ops` (release and deployment pull request).
+The flow is: idea → `product-owner` (issue in a milestone, labelled `ready`) → `architect` (only when the approach is not obvious) and `ui-ux` (a mockup issue whenever a screen changes; the owner validates the mockup by merging its pull request) → `developer` (pull request) → merge (auto-merge once required checks pass) → `release-ops` (release and deployment).
 
-Apart from enabling auto-merge on application repositories that require checks, no agent merges a pull request, publishes a release or changes the cluster without explicit approval.
+Every change goes through a pull request: no agent pushes to a default branch. Apart from enabling auto-merge on application repositories that require checks (never on a mockup pull request), no agent merges a pull request, publishes a release or changes the cluster without explicit approval.
 
 ## Conventions the agents share
 
-- **Labels:** `story`, `bug`, `task`, `ready`, one `model:*` per ready issue, plus `epic` and `priority:high` when needed
+- **Milestones:** a milestone is a version, the issues delivered together. Every issue belongs to one as soon as it is defined enough to be built; its description ends with the build order
+- **Labels:** one kind (`epic`, `story`, `bug`, `task`), `ready`, one `model:*` per ready issue, one `area:*` per issue (a sub-issue takes its epic's), `priority:*` when needed
+- **Project board:** when the project's `CLAUDE.md` names a GitHub Project, every issue is on it, its fields follow the labels, and its Status follows the work
+- **Hotfixes:** a problem in the running app that cannot wait is still an issue first: a `bug` labelled `hotfix`, in the milestone being built, fixed on its own branch from the default branch, outside the build order
+- **Mockups:** a screen that is added or changed has its own mockup issue; the story needs it, and the mockup counts as validated once the owner has merged its pull request
 - **Model:** `product-owner` labels each ready issue `model:haiku`, `model:sonnet` or `model:opus`, and `architect` may change it. The label does nothing by itself: the session that starts `developer` passes that model to it, and a session implementing the issue directly is switched with `/model`.
 - **Branches:** `feat/<issue>-<slug>`, `fix/<issue>-<slug>`, `chore/<issue>-<slug>`
 - **Commits:** Conventional Commits
-- **Decisions:** a handful of architecture decision records, in `docs/adr/` unless the project says otherwise
-- **Designs:** a self-contained HTML mockup per new screen when one is needed, in `docs/design/<issue>-<slug>/` unless the project says otherwise
+- **Decisions:** a handful of architecture decision records, in `docs/explanation/adr/`
+- **Designs:** self-contained HTML mockups in `docs/ui-design/mockups/`, listed in its `index.html` gallery and built on `docs/ui-design/design-system/` when the project has one
+- **Merges:** merge commits; the Conventional Commit types of the commits a pull request brings set the next version
 - **Versions:** Semantic Versioning, `vMAJOR.MINOR.PATCH` tags
-- **Project specifics** (stack, commands, code style) come from each project's own `CLAUDE.md`, not from the agents.
+- **Project specifics** (stack, commands, code style, the GitHub Project, the list of areas) come from each project's own `CLAUDE.md`, not from the agents. These defaults follow Chalker's layout.
 
 ## Installing
 
