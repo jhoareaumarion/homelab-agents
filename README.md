@@ -19,6 +19,14 @@ The flow is: idea → `product-owner` (issue labelled `ready`) → `architect` a
 
 Apart from enabling auto-merge on application repositories that require checks, no agent merges a pull request, publishes a release or changes the cluster without explicit approval.
 
+## Skills
+
+Skills run in the session that calls them, on demand, for a job that is not one agent's role.
+
+| Skill | Does | Output |
+|---|---|---|
+| [`data-seeder`](skills/data-seeder/SKILL.md) | Turns the open `data-request` issues of Chalker's feedback repository into seed entries | One Chalker pull request that closes the requests it covers |
+
 ## Conventions the agents share
 
 - **Labels:** `story`, `bug`, `task`, `ready`, one `model:*` per ready issue, plus `epic` and `priority:high` when needed
@@ -44,12 +52,20 @@ mkdir -p /path/to/project/.claude/agents
 ln -s "$PWD"/agents/*.md /path/to/project/.claude/agents/
 ```
 
-The agents use the GitHub MCP server, registered under the name `github`.
+Skills load from `~/.claude/skills` or `<project>/.claude/skills`, one folder each:
+
+```sh
+mkdir -p ~/.claude/skills
+ln -s "$PWD"/skills/* ~/.claude/skills/
+```
+
+The agents use the GitHub MCP server, registered under the name `github`; `data-seeder` uses the `gh` CLI.
 
 ## Layout
 
 ```
 agents/          One Markdown file per agent: frontmatter, then its instructions
+skills/          One folder per skill, with its SKILL.md
 shared/          Prompt fragments and tool helpers reused by several agents
 docs/            Design notes and how-to guides
 ```
