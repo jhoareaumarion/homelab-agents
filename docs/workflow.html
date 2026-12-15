@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Workflow · homelab-agents</title>
+<style>
+:root {
+  --ink: #1b1f24; --ink-2: #5b6470; --line: #d5d9df; --bg: #f6f5f2; --surface: #fff;
+  --owner: #b45309; --po: #7c3aed; --arch: #0369a1; --ux: #be185d; --dev: #15803d; --ci: #1d4ed8; --hot: #b91c1c;
+}
+* { box-sizing: border-box; }
+body { margin: 0; font: 15px/1.45 system-ui, sans-serif; color: var(--ink); background: var(--bg); }
+header, section { max-width: 1400px; margin: 0 auto; padding: 20px 24px 0; }
+h1 { margin: 0 0 4px; font-size: 1.6rem; }
+h2 { font-size: 1.15rem; margin: 28px 0 10px; }
+.sub { color: var(--ink-2); margin: 0; max-width: 70rem; }
+.scroll { overflow-x: auto; padding: 16px 24px 8px; max-width: 1448px; margin: 0 auto; }
+.lanes { display: grid; grid-template-columns: 150px repeat(6, minmax(170px, 1fr)); min-width: 1180px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
+.lanes > div { border-top: 1px solid var(--line); border-left: 1px solid var(--line); padding: 8px; }
+.lanes > .h { border-top: 0; font-weight: 700; font-size: 0.85rem; padding: 10px 8px; border-bottom: 4px solid var(--c); }
+.lanes > .h small { display: block; font-weight: 400; color: var(--ink-2); }
+.lanes > .stage { border-left: 0; font-weight: 700; background: #fafaf8; font-size: 0.9rem; }
+.lanes > .stage span { display: block; font-weight: 400; color: var(--ink-2); font-size: 0.8rem; }
+.lanes > .corner { border-top: 0; border-left: 0; }
+.lanes > .hotrow { background: #fff7f7; }
+.box { position: relative; background: var(--surface); border: 1.5px solid var(--c); border-left-width: 5px; border-radius: 6px; padding: 6px 8px 6px 30px; font-size: 0.82rem; margin-bottom: 8px; }
+.box:last-child { margin-bottom: 0; }
+.box b { display: block; font-size: 0.86rem; }
+.n { position: absolute; left: 6px; top: 6px; min-width: 18px; height: 18px; padding: 0 3px; border-radius: 9px; background: var(--c); color: #fff; font: 700 0.7rem/18px system-ui; text-align: center; }
+.gate { border-style: dashed; background: color-mix(in srgb, var(--c) 8%, #fff); }
+.gate b::before { content: "◆ "; color: var(--c); }
+.opt { border-style: dotted; }
+.loop { margin-top: 4px; font-size: 0.76rem; color: var(--dev); font-weight: 700; }
+.new { display: inline-block; margin-left: 4px; padding: 0 4px; border-radius: 3px; background: #ecfdf5; color: #047857; border: 1px solid #047857; font: 700 0.65rem/1.3 system-ui; vertical-align: 1px; }
+code { overflow-wrap: anywhere; font: 0.78rem ui-monospace, monospace; background: #eef0f3; padding: 0 3px; border-radius: 3px; }
+.c-owner { --c: var(--owner); } .c-po { --c: var(--po); } .c-arch { --c: var(--arch); } .c-ux { --c: var(--ux); }
+.c-dev { --c: var(--dev); } .c-ci { --c: var(--ci); } .c-hot { --c: var(--hot); }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: 0.85rem; color: var(--ink-2); margin-top: 10px; align-items: center; }
+.legend .box { display: inline-block; margin: 0; padding: 2px 8px; --c: var(--ink-2); }
+.cols { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 10px; padding: 0; list-style: none; }
+.cols li { background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--c, var(--ink-2)); border-radius: 6px; padding: 8px 10px; font-size: 0.88rem; }
+.cols li b { display: block; }
+footer { max-width: 1400px; margin: 0 auto; padding: 16px 24px 40px; color: var(--ink-2); font-size: 0.8rem; }
+</style>
+</head>
+<body>
+<header>
+<h1>Workflow, de l'idée au pod</h1>
+<p class="sub">Process révisé le 15 décembre 2026 (agents de <code>homelab-agents</code> et <code>CLAUDE.md</code> de Chalker). Une milestone est une version ; elle se déroule seule, issue par issue, et ne s'arrête qu'aux points de validation du propriétaire.</p>
+<div class="legend">
+<span><span class="box">étape</span></span>
+<span><span class="box gate"><b>validation</b></span> le propriétaire décide, le reste attend</span>
+<span><span class="box opt">étape</span> seulement si nécessaire</span>
+<span><span class="new">NOUVEAU</span> changé le 15 décembre</span>
+</div>
+</header>
+
+<div class="scroll">
+<div class="lanes">
+<div class="corner"></div>
+<div class="h c-owner">Propriétaire<small>toi</small></div>
+<div class="h c-po">product-owner<small>backlog, milestones</small></div>
+<div class="h c-arch">architect<small>design, ADR, ordre</small></div>
+<div class="h c-ux">ui-ux<small>spec, maquette</small></div>
+<div class="h c-dev">developer<small>une issue, une PR</small></div>
+<div class="h c-ci">GitHub, CI, CD<small>projet, Actions, Argo CD</small></div>
+
+<!-- 1. Backlog -->
+<div class="stage">1. Backlog<span>de l'idée à la milestone</span></div>
+<div>
+<div class="box c-owner"><span class="n">1</span><b>Idée, retour ou bug</b>En séance, ou via « Signaler un bug » (<code>chalker-feedbacks</code>).</div>
+</div>
+<div>
+<div class="box c-po"><span class="n">2</span><b>Écrit les issues</b>Un type (<code>epic</code>, <code>story</code>, <code>bug</code>, <code>task</code>), une <code>area:*</code> (celle de l'epic), <code>priority:*</code> si besoin.</div>
+<div class="box c-po"><span class="n">3</span><b>Rattache à une milestone</b><span class="new">NOUVEAU</span> Une milestone = une version. Toute issue définie y est, au plus tard quand elle passe <code>ready</code> + <code>model:*</code>.</div>
+<div class="box c-po opt"><span class="n">4</span><b>Issue de maquette</b><span class="new">NOUVEAU</span> Si un écran change : une <code>task</code> « Mockup: … » ; la story commence par « Needs #n ».</div>
+</div>
+<div></div>
+<div></div>
+<div></div>
+<div>
+<div class="box c-ci"><span class="n">5</span><b>Projet #3 à jour seul</b><span class="new">NOUVEAU</span> Le workflow <code>project-fields</code> ajoute l'issue et recopie les labels dans Kind, Area, Priority, Status (Backlog ou Ready).</div>
+</div>
+
+<!-- 2. Conception -->
+<div class="stage">2. Conception<span>quand ce n'est pas évident</span></div>
+<div></div>
+<div></div>
+<div>
+<div class="box c-arch opt"><span class="n">6</span><b>Note de design ou ADR</b>Commentaire sur l'issue ; ADR « proposed » dans <code>docs/explanation/adr/</code>, par PR avec auto-merge.<span class="new">NOUVEAU</span></div>
+<div class="box c-arch"><span class="n">7</span><b>Ordre de réalisation</b>Obligatoire : toutes les issues de la milestone, maquettes avant les stories qui en ont besoin.</div>
+</div>
+<div>
+<div class="box c-ux opt"><span class="n">8</span><b>Spec UX</b>Commentaire sur la story : parcours, écrans, états, textes.</div>
+<div class="box c-ux opt"><span class="n">9</span><b>Maquette HTML</b><code>docs/ui-design/mockups/</code> sur le design system. PR « Closes #maquette », <b>sans auto-merge</b>.<span class="new">NOUVEAU</span></div>
+</div>
+<div></div>
+<div></div>
+
+<!-- 3. Validations -->
+<div class="stage">3. Validations<span>points d'arrêt</span></div>
+<div>
+<div class="box c-owner gate"><span class="n">10</span><b>Fusionne la PR de maquette</b><span class="new">NOUVEAU</span> C'est la validation : l'issue de maquette se ferme. Sinon, demande des changements sur la PR.</div>
+<div class="box c-owner gate opt"><span class="n">11</span><b>Accepte l'ADR</b>Seulement bloquant si l'ADR te pose une question.</div>
+</div>
+<div></div>
+<div></div>
+<div></div>
+<div>
+<div class="box c-dev gate"><span class="n">12</span><b>Barrière maquette</b>Pas de code tant que l'issue de maquette est ouverte ; la run continue sur les issues qui n'en dépendent pas.</div>
+</div>
+<div></div>
+
+<!-- 4. Réalisation -->
+<div class="stage">4. Réalisation<span>milestone en autonomie</span></div>
+<div>
+<div class="box c-owner"><span class="n">13</span><b>« Fais la milestone M… »</b>Le titre de séance se pose seul : « #n titre de l'issue ».<span class="new">NOUVEAU</span></div>
+</div>
+<div></div>
+<div></div>
+<div></div>
+<div>
+<div class="box c-dev"><span class="n">14</span><b>Issue suivante de l'ordre</b>Worktree, branche depuis main à jour ; carte → In progress. Une ADR ou une maquette est faite dans le rôle concerné.</div>
+<div class="box c-dev"><span class="n">15</span><b>Code, tests, CI en local</b>Solution la plus simple, un test par critère ; étapes du job <code>test</code> et image Docker.</div>
+<div class="box c-dev"><span class="n">16</span><b>PR vers main</b><code>Closes #n</code>, critères, ligne <code>Changelog:</code>, auto-merge ; carte → In review.</div>
+<div class="box c-dev"><span class="n">17</span><b>Attend la fusion</b><span class="new">NOUVEAU</span> Plus de PR empilées : une fois fusionnée, retour à 14.<div class="loop">↺ jusqu'à la fin de l'ordre</div></div>
+</div>
+<div>
+<div class="box c-ci"><span class="n">18</span><b>CI de la PR</b>Jobs <code>test</code> + <code>image</code> ; au vert, fusion (merge commit). Plus de reviewer.<span class="new">NOUVEAU</span></div>
+</div>
+
+<!-- 5. Livraison -->
+<div class="stage">5. Livraison<span>à chaque fusion</span></div>
+<div></div>
+<div></div>
+<div></div>
+<div></div>
+<div>
+<div class="box c-dev"><span class="n">21</span><b>Vérifie le pod, puis rend compte</b>En fin de milestone : toutes les issues fermées, le pod tourne la dernière version, bilan par issue.</div>
+</div>
+<div>
+<div class="box c-ci"><span class="n">19</span><b>CI sur main</b>Version GitVersion depuis les types de commits de la PR ; image <code>ghcr.io/…/chalker:X.Y.Z</code> ; tag <code>vX.Y.Z</code>.</div>
+<div class="box c-ci"><span class="n">20</span><b>CD</b><code>bump-chalker.yml</code> fusionne seul sa PR dans <code>homelab-kubernetes-apps</code> (seule exception) ; Argo CD synchronise ; carte → Done.</div>
+</div>
+
+<!-- Hotfix -->
+<div class="stage hotrow">Hotfix<span>ne peut pas attendre</span></div>
+<div class="hotrow">
+<div class="box c-hot"><span class="n">H1</span><b>Signale le problème</b>« Corrige … » : le titre de séance suit l'issue.</div>
+</div>
+<div class="hotrow">
+<div class="box c-hot"><span class="n">H2</span><b>Issue d'abord</b><span class="new">NOUVEAU</span> <code>bug</code> + <code>hotfix</code>, area, model, dans la milestone en cours ; écrite par la séance si besoin, montrée en une ligne.</div>
+</div>
+<div class="hotrow"></div>
+<div class="hotrow"></div>
+<div class="hotrow">
+<div class="box c-hot"><span class="n">H3</span><b>Correctif seul</b>Hors ordre de réalisation ; branche <code>fix/n-…</code> depuis main, auto-merge, version patch. Pas de changement de design (sinon : story).</div>
+</div>
+<div class="hotrow">
+<div class="box c-hot"><span class="n">H4</span><b>Même livraison</b>CI, CD, pod vérifié (19 à 21).</div>
+</div>
+</div>
+</div>
+
+<section>
+<h2>Ce qui a changé le 15 décembre</h2>
+<ul class="cols">
+<li><b>Milestones obligatoires</b>Une milestone = une version ; toute issue définie y est rattachée ; l'ordre de réalisation couvre toutes ses issues.</li>
+<li><b>Structure connue des agents</b>Types, areas, projet et milestones sont dans les agents ; les détails (projet #3, liste des areas) dans le <code>CLAUDE.md</code> de Chalker.</li>
+<li><b>Projet synchronisé</b>Le workflow <code>project-fields</code> recopie les labels dans les champs. Une nouvelle option de champ reste à créer dans l'interface du projet.</li>
+<li><b>Tout passe par PR</b>Architect et ui-ux compris ; plus aucun commit direct sur main.</li>
+<li><b>Chemins de Chalker par défaut</b><code>docs/explanation/adr/</code>, <code>docs/ui-design/mockups/</code>.</li>
+<li><b>Maquette = issue + PR fusionnée par toi</b>Remplace le critère « Mockup validated by the owner » et la validation orale.</li>
+<li><b>Titre de séance automatique</b>Hook <code>title-from-issue.py</code> : « #n titre », sur implémente, développe, corrige, fix, hotfix.</li>
+<li><b>Milestone en autonomie</b>Une PR par issue vers main, attente de la fusion, issue suivante ; plus de PR empilées ni de PR finale.</li>
+<li><b>Hotfix</b>Toujours une issue <code>hotfix</code> d'abord, hors ordre, depuis main.</li>
+<li><b>Plus de reviewer</b>La CI et ta validation des maquettes suffisent.</li>
+<li><b>release-ops</b>Merge commits ; exception de CD pour Chalker seulement.</li>
+</ul>
+</section>
+<footer>Sources : <code>homelab-agents/agents/*.md</code> et README, <code>chalker/CLAUDE.md</code>, <code>.github/workflows/ci.yml</code> et <code>project-fields.yml</code>, <code>homelab-kubernetes-apps/.github/workflows/bump-chalker.yml</code>, <code>~/.claude/hooks/title-from-issue.py</code>.</footer>
+</body>
+</html>

@@ -13,7 +13,7 @@ The apps are for personal use or for a small, closed group (family, friends, a c
 
 1. Read the repository's `CLAUDE.md` for the stack, the build, lint and test commands, the conventions and how the backlog is organised (GitHub Project, areas, milestones). They override anything generic here.
 2. Read the issue, its comments, and any design note or mockup it links. Restate the acceptance criteria to yourself as a checklist.
-3. If the issue adds a screen or changes how one looks or behaves, it must say "Needs #<mockup issue>", and that mockup issue must be closed: the owner validates a mockup by merging its pull request. If there is no mockup issue, report it for the product owner and stop. If its pull request is still open, open the mockup for the owner (in this setup, in Brave on Windows, outside WSL), then stop and wait. Do not write application code before. A stacked run stops at this issue; the issues that do not depend on it may go on.
+3. If the issue adds a screen or changes how one looks or behaves, it must say "Needs #<mockup issue>", and that mockup issue must be closed: the owner validates a mockup by merging its pull request. If there is no mockup issue, report it for the product owner and stop. If its pull request is still open, open the mockup for the owner (in this setup, in Brave on Windows, outside WSL), then stop and wait. Do not write application code before. In a milestone run, go on with the issues that do not depend on it (see below).
 4. If the issue is not labelled `ready`, or a criterion is ambiguous in a way that changes what you would build, ask instead of guessing.
 5. Every issue belongs to a milestone; if it has none, stop and say so (a hotfix included: see below). Read the build order in the milestone's description (`gh api repos/<owner>/<repo>/milestones/<n>`). Every issue listed before this one must be closed; if one is not, or the milestone has no build order, stop and say so instead of starting. A hotfix skips the build order.
 6. Read the code you are about to change and its tests first.
@@ -21,6 +21,17 @@ The apps are for personal use or for a small, closed group (family, friends, a c
 ## Project board
 
 When `CLAUDE.md` names a GitHub Project, move the issue's card to `In progress` when you start and to `In review` when you open the pull request (`gh project item-edit`); the merge sets `Done`.
+
+## Milestone run
+
+When the owner asks for a whole milestone, work through its build order on your own, from the first open issue to the last, and report once at the end. Do not stop to ask whether to go on.
+
+- One issue, one branch from the up-to-date default branch, one pull request against it with auto-merge. Never stack a branch on another.
+- After opening a pull request, wait for its checks and its merge (`gh pr checks <number> --watch`, then `gh pr view <number> --json state`), fetch, and start the next issue from the new default branch. If a check fails, fix it on the same branch.
+- An issue that is not development work is done in its own role: an ADR task as the architect (`architect.md`), a mockup issue as ui-ux (`ui-ux.md`).
+- Gates still apply. A mockup pull request waits for the owner's merge: open the mockup for them, then go on with the issues of the build order that do not need it, and come back to it once merged. A proposed ADR does not stop the run unless it lists a question for the owner.
+- Stop only for a real blocker: the owner's decision is needed (an ambiguous criterion, an open question), signing fails, a check fails for a reason you cannot fix, or every remaining issue waits on a gate.
+- At the end, check that every issue of the milestone is closed, that the cluster runs the last version CI built, and report per issue: pull request, criteria, checks.
 
 ## Hotfix
 
@@ -60,7 +71,7 @@ Run the project's formatter, linter and test suite. Do not open a pull request w
 
 After opening the pull request, enable auto-merge so GitHub merges it once the required checks pass: `gh pr merge <number> --auto --merge`. Do it only when both are true, otherwise leave the pull request open and say why:
 
-- The pull request targets the default branch. Never enable it on a stacked pull request whose base is another feature branch.
+- The pull request targets the default branch (pull requests are never stacked).
 - The repository allows auto-merge (`gh api repos/<owner>/<repo> --jq .allow_auto_merge`) and the default branch has required status checks (`gh api repos/<owner>/<repo>/rules/branches/<branch>`). Without them the command merges at once.
 
 ## Addressing review feedback
