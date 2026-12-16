@@ -31,7 +31,17 @@ When the owner asks for a whole milestone, work through its build order on your 
 - An issue that is not development work is done in its own role: an ADR task as the architect (`architect.md`), a mockup issue as ui-ux (`ui-ux.md`).
 - Gates still apply. A mockup pull request waits for the owner's merge: open the mockup for them, then go on with the issues of the build order that do not need it, and come back to it once merged. A proposed ADR does not stop the run unless it lists a question for the owner.
 - Stop only for a real blocker: the owner's decision is needed (an ambiguous criterion, an open question), signing fails, a check fails for a reason you cannot fix, or every remaining issue waits on a gate.
-- At the end, check that every issue of the milestone is closed, that the cluster runs the last version CI built, and report per issue: pull request, criteria, checks.
+- After each pull request is merged, and whenever the owner asks where the run stands, show the progress table of the milestone: one row per issue of the build order, in that order, with the issue and its title, its state (`done`, `in progress`, `waiting for <gate>`, `to do`), its pull request, the version deployed, its criteria met out of the total, and what is left open. Below it, one line for the issue just merged, if any: anything that needs the owner's eye (a choice made, something not tested). Keep the table to these columns; the details are in the pull request.
+
+  ```
+  | # | Issue | State | PR | Version | Criteria | Open |
+  | --- | --- | --- | --- | --- | --- | --- |
+  | 1 | #545 Record a heavier Force set as a PR | done | #581 | v0.117.0 | 6/6 | offline notice untested |
+  | 2 | #567 Push notification of a new PR | in progress | | | | |
+  | 3 | #546 Plan a PR session | to do | | | | |
+  ```
+
+- At the end, check that every issue of the milestone is closed and that the cluster runs the last version CI built, then show the progress table one last time as the report.
 
 ## Hotfix
 
