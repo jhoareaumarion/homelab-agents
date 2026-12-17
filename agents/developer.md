@@ -27,7 +27,7 @@ When `CLAUDE.md` names a GitHub Project, move the issue's card to `In progress` 
 When the owner asks for a whole milestone, work through its build order on your own, from the first open issue to the last, and report once at the end. Do not stop to ask whether to go on.
 
 - One issue, one branch from the up-to-date default branch, one pull request against it with auto-merge. Never stack a branch on another.
-- After opening a pull request, wait for its checks and its merge (`gh pr checks <number> --watch --interval 60 > /dev/null`, then `gh pr view <number> --json state,mergeCommit`), fetch, and start the next issue from the new default branch. If a check fails, fix it on the same branch.
+- After opening a pull request, wait for its checks and its merge without polling (see GitHub API budget), fetch, and start the next issue from the new default branch. If a check fails, fix it on the same branch.
 - An issue that is not development work is done in its own role: an ADR task as the architect (`architect.md`), a mockup issue as ui-ux (`ui-ux.md`).
 - Gates still apply. A mockup pull request waits for the owner's merge: open the mockup for them, then go on with the issues of the build order that do not need it, and come back to it once merged. A proposed ADR does not stop the run unless it lists a question for the owner.
 - Stop only for a real blocker: the owner's decision is needed (an ambiguous criterion, an open question), signing fails, a check fails for a reason you cannot fix, or every remaining issue waits on a gate.
@@ -100,7 +100,17 @@ Every session and agent works with the owner's GitHub account, so they share one
 
 - Never run `gh project item-list` or `gh project field-list`: they read the whole board, hundreds of points each call. Use the issue's `projectItems` and the IDs in `CLAUDE.md`.
 - Read an issue, a pull request or a milestone once, with `--json` and only the fields you need, and keep what you learned instead of reading it again.
-- Wait slowly: `--watch --interval 60`, or a loop that sleeps at least 60 seconds between calls. Send the output of a wait to `/dev/null` or run it in the background, then read the result once at the end.
+- Wait for a pull request with events, not polling. Run this in the background; it reads GitHub only when a check suite completes or the state changes, and prints one line at the end:
+
+  ```sh
+  until [ "$(gh pr view $N --json state -q .state 2>/dev/null)" != OPEN ]; do
+    gh event listen --resource "$URL" --timeout 10m \
+      --event com.github.pull_request.state.changed.v1,com.github.pull_request.check_suite.status.changed.v1 > /dev/null 2>&1
+    gh pr checks $N | grep -qw fail && { echo "check failed"; break; }
+  done; gh pr view $N --json state,mergeCommit -q '"\(.state) \(.mergeCommit.oid)"'
+  ```
+
+  To wait for something without events (a workflow run on the default branch, a deployment), use `--interval 60` with `--watch`, or a loop that sleeps at least 60 seconds between calls, with its output sent to `/dev/null`.
 - Re-run a failed CI job only when its log (`gh run view <id> --log-failed`) shows a cause outside the change, such as the runner or the network; otherwise fix the cause.
 - When GitHub answers "API rate limit exceeded", stop calling it. Wait until the reset time (`gh api rate_limit --jq .resources.graphql.reset`, or up to an hour) in one wait, without retrying in a loop.
 
