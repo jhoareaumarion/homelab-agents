@@ -34,6 +34,7 @@ Skills run in the session that calls them, on demand, for a job that is not one 
 - **Hotfixes:** a problem in the running app that cannot wait is still an issue first: a `bug` labelled `hotfix`, in the milestone being built, fixed on its own branch from the default branch, outside the build order
 - **Mockups:** a screen that is added or changed has its own mockup issue; the story needs it, and the mockup counts as validated once the owner has merged its pull request
 - **Model:** `product-owner` labels each ready issue `model:haiku`, `model:sonnet` or `model:opus`, and `architect` may change it. The label does nothing by itself: the session that starts `developer` passes that model to it, and a session implementing the issue directly is switched with `/model`.
+- **Subagent names:** a session launches each agent by its own type (`developer`, never `general-purpose` told to follow `developer.md`), so the agent must be [installed](#installing). The Agent call's `description` is 5 words at most and starts with the model: `[sonnet] #123 Export CSV`
 - **Branches:** `feat/<issue>-<slug>`, `fix/<issue>-<slug>`, `chore/<issue>-<slug>`
 - **Commits:** Conventional Commits
 - **Decisions:** a handful of architecture decision records, in `docs/explanation/adr/`
